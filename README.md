@@ -1,7 +1,6 @@
 # SmolVLM2 Edge Vision Agent
 
-> Made Autonomously Using **NEO** — Your Autonomous AI Engineering Agent
-> [https://heyneo.com](https://heyneo.com)
+> Made Autonomously Using **[NEO](https://heyneo.com)** — Your Autonomous AI Engineering Agent
 
 [![Install for VS Code](https://img.shields.io/badge/NEO-VS%20Code%20Extension-blue?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=NeoResearchInc.heyneo)
 [![Install for Cursor](https://img.shields.io/badge/NEO-Cursor%20Extension-purple?logo=cursor&logoColor=white)](https://marketplace.cursorapi.com/items/?itemName=NeoResearchInc.heyneo)
@@ -25,37 +24,13 @@ Use cases: home security camera analysis, document digitization pipelines, acces
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph Input["Input Source"]
-        CAM[Webcam<br/>cv2.VideoCapture]
-        FOLDER[Image Folder]
-    end
+![Architecture](docs/diagrams/architecture.svg)
 
-    subgraph Agent["VisionAgent — src/agent.py"]
-        MD["MotionDetector<br/>OpenCV frame diff<br/>(threshold trigger)"]
-        VE["VisionEngine<br/>src/vision.py<br/>SmolVLM2-2.2B-Instruct"]
-    end
+### Per-frame timeline
 
-    subgraph Storage["Local Storage"]
-        DB[(SQLite<br/>data/observations.db)]
-        THUMBS[data/thumbnails/]
-    end
+The agent runs at sensor frame-rate but the VLM only fires when motion is detected — the gate keeps a Pi-class CPU usable while still describing every scene change:
 
-    subgraph UI["Dashboard — src/dashboard.py"]
-        FAPI[FastAPI + uvicorn<br/>:8080]
-        ROUTES["/  /api/stats<br/>/api/observations<br/>/api/search"]
-    end
-
-    CAM --> MD
-    FOLDER --> MD
-    MD -- "scene changed" --> VE
-    VE -- "description + confidence" --> DB
-    VE -- "frame thumbnail" --> THUMBS
-    DB --> FAPI
-    THUMBS --> FAPI
-    FAPI --> ROUTES
-```
+![Per-frame timeline](docs/diagrams/timeline.svg)
 
 ## Prerequisites
 
